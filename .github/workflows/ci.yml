@@ -25,6 +25,7 @@ jobs:
             build-essential \
             libunwind-dev \
             pkg-config \
+            libipc-run-perl \
             curl ca-certificates gnupg lsb-release
 
       - name: Add PostgreSQL APT repository
@@ -78,9 +79,26 @@ jobs:
       - name: Show regression diffs on failure
         if: failure()
         run: |
+          echo "::group::pg_regress diffs"
           if [ -f regression.diffs ]; then
             cat regression.diffs
+          else
+            echo "(no regression.diffs)"
           fi
+          echo "::endgroup::"
+
+          # TAP tests (t/*.pl) write logs under tmp_check/. Dump everything
+          # so we can see IPC::Run / Test::Cluster / ptrace / libunwind
+          # failures that pg_regress diffs won't capture.
+          echo "::group::TAP test logs (tmp_check)"
+          if [ -d tmp_check ]; then
+            find tmp_check -type f \( -name '*.log' -o -name 'regress_log_*' \
+              -o -name 'regression.diffs' \) -print \
+              -exec sh -c 'echo "--- {} ---"; cat "{}"; echo' \;
+          else
+            echo "(no tmp_check directory)"
+          fi
+          echo "::endgroup::"
 
   static-analysis:
     name: GCC -fanalyzer
@@ -90,8 +108,13 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential libunwind-dev pkg-config \
-            postgresql-16 postgresql-server-dev-16 gcc-13
+          # Only -server-dev-16 is needed for a build-only job; installing
+          # the full postgresql-16 server package triggers a cluster
+          # initdb that can flake out in a GitHub-hosted runner and gives
+          # us nothing useful here.
+          sudo apt-get install -y \
+            build-essential libunwind-dev pkg-config \
+            postgresql-server-dev-16 gcc-13
       - name: Build with -fanalyzer
         run: |
           export PG_CONFIG=/usr/lib/postgresql/16/bin/pg_config
