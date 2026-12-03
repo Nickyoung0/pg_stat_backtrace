@@ -44,7 +44,16 @@ jobs:
       - name: Build (strict warnings)
         run: |
           export PG_CONFIG=/usr/lib/postgresql/${{ matrix.pg }}/bin/pg_config
-          make PG_CFLAGS="-Wall -Wextra -Wshadow -Wpointer-arith -Wcast-align -Werror"
+          # -Wextra would enable several sub-warnings that PostgreSQL's own
+          # public headers (e.g. src/include/lib/ilist.h) are not clean for
+          # when built without --enable-cassert. Explicitly silence those
+          # so -Werror stays meaningful for *our* code.
+          make PG_CFLAGS="-Wall -Wextra -Wshadow -Wpointer-arith -Wcast-align \
+            -Wno-unused-parameter \
+            -Wno-sign-compare \
+            -Wno-missing-field-initializers \
+            -Wno-clobbered \
+            -Werror"
 
       - name: Install
         run: |
@@ -86,4 +95,11 @@ jobs:
       - name: Build with -fanalyzer
         run: |
           export PG_CONFIG=/usr/lib/postgresql/16/bin/pg_config
-          make CC=gcc-13 PG_CFLAGS="-Wall -Wextra -fanalyzer -Wnull-dereference -Wformat-security"
+          # Same reason as the strict-warnings job: don't let PG header noise
+          # from -Wextra swamp the actual -fanalyzer findings.
+          make CC=gcc-13 PG_CFLAGS="-Wall -Wextra -fanalyzer \
+            -Wnull-dereference -Wformat-security \
+            -Wno-unused-parameter \
+            -Wno-sign-compare \
+            -Wno-missing-field-initializers \
+            -Wno-clobbered"
