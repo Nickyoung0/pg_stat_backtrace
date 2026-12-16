@@ -8,7 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-17
+
 ### Fixed
+
+- Makefile: replace the filename-based `libunwind-ptrace.so` /
+  `.a` detection with a real PIC link probe
+  (`config/check_unwind.c`) that attempts to link the
+  `_UPT_create`, `_UPT_destroy`, `unw_create_addr_space` and
+  `unw_destroy_addr_space` symbols into a shared object using the
+  same `CPPFLAGS` / `CFLAGS` / `LDFLAGS` as the actual build, plus
+  `-Wl,-z,defs` to reject any unresolved reference up front. The
+  old heuristic wrongly rejected Rocky Linux 9 aarch64, where
+  `libunwind-devel` ships a PIC static archive that is in fact
+  linkable into a `-shared` module. Thanks
+  [@Vonng](https://github.com/Vonng) ([#2](https://github.com/Nickyoung0/pg_stat_backtrace/pull/2),
+  closes [#1](https://github.com/Nickyoung0/pg_stat_backtrace/issues/1)).
 
 - TAP tests `t/003_capture.pl`, `t/004_target_lifecycle.pl`,
   `t/005_concurrent.pl`: the helper `spawn_sleeper()` originally
@@ -38,6 +53,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Added explicit `::text` casts and a `CASE` expression for the
   bool column.  Verified passing on PG14, 15, 16, 17, 18, and 19.
   No change to the extension itself; only the test was wrong.
+
+- META.json: replace the `REPLACE_ME` placeholders in the
+  bugtracker / repository URLs with the real GitHub location.
+
+### Changed
+
+- CI: trimmed to a build-only matrix (PG 14/15/16/17 × Ubuntu
+  22.04/24.04) with strict warnings. Dropped `make installcheck`
+  and the `GCC -fanalyzer` job: the extension's runtime path
+  (ptrace a sibling backend and unwind it with libunwind) is
+  inherently hostile to a shared, non-privileged GitHub-hosted
+  runner (yama `ptrace_scope`, container seccomp, PG peer auth),
+  so functional testing lives on dedicated hosts and CI now only
+  guards against upstream PG header / ABI drift breaking our
+  build.
 
 ## [1.0.0] - 2026-05-09
 

@@ -2,7 +2,7 @@
     "name": "pg_stat_backtrace",
     "abstract": "Capture C-level stack backtraces of any PostgreSQL process from SQL.",
     "description": "pg_stat_backtrace exposes pg_get_backtrace(pid) and pg_log_backtrace(pid) functions that capture the C-level stack of any PostgreSQL backend or auxiliary process on the same host using ptrace(PTRACE_SEIZE) + libunwind. Unlike pg_log_backend_memory_contexts(), the target is not required to be cooperative or responsive to signals, which makes the module particularly useful for debugging hung or stuck processes.",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "maintainer": [
         "The pg_stat_backtrace contributors"
     ],
@@ -12,7 +12,7 @@
             "abstract": "Capture C-level stack backtraces of any PostgreSQL process from SQL.",
             "file": "pg_stat_backtrace--1.0.sql",
             "docfile": "README.md",
-            "version": "1.0.0"
+            "version": "1.0.1"
         }
     },
     "prereqs": {
@@ -24,11 +24,11 @@
     },
     "resources": {
         "bugtracker": {
-            "web": "https://github.com/REPLACE_ME/pg_stat_backtrace/issues"
+            "web": "https://github.com/Nickyoung0/pg_stat_backtrace/issues"
         },
         "repository": {
-            "url": "git://github.com/REPLACE_ME/pg_stat_backtrace.git",
-            "web": "https://github.com/REPLACE_ME/pg_stat_backtrace",
+            "url": "git://github.com/Nickyoung0/pg_stat_backtrace.git",
+            "web": "https://github.com/Nickyoung0/pg_stat_backtrace",
             "type": "git"
         }
     },
