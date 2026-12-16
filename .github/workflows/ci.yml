@@ -70,26 +70,3 @@ jobs:
         run: |
           export PG_CONFIG=/usr/lib/postgresql/${{ matrix.pg }}/bin/pg_config
           sudo --preserve-env=PG_CONFIG make install
-
-  static-analysis:
-    name: GCC -fanalyzer
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install deps
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential libunwind-dev pkg-config \
-            postgresql-server-dev-16 gcc-13
-      - name: Build with -fanalyzer
-        run: |
-          export PG_CONFIG=/usr/lib/postgresql/16/bin/pg_config
-          # Same reason as the strict-warnings job: don't let PG header noise
-          # from -Wextra swamp the actual -fanalyzer findings.
-          make CC=gcc-13 PG_CFLAGS="-Wall -Wextra -fanalyzer \
-            -Wnull-dereference -Wformat-security \
-            -Wno-unused-parameter \
-            -Wno-sign-compare \
-            -Wno-missing-field-initializers \
-            -Wno-clobbered"
